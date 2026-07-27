@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>装修助手</title>
+<style>
+  :root{
+    --primary:#0d9488; --primary-dark:#0f766e; --primary-light:#ccfbf1;
+    --warn:#f59e0b; --warn-light:#fef3c7;
+    --danger:#ef4444; --danger-light:#fee2e2;
+    --success:#22c55e; --success-light:#dcfce7;
+    --info:#6366f1; --info-light:#e0e7ff;
+    --bg:#f8fafc; --card:#ffffff; --text:#1e293b; --muted:#94a3b8;
+    --border:#f1f5f9; --border-2:#e2e8f0;
+    --radius:20px; --radius-sm:16px; --radius-xs:12px;
+    --shadow:0 1px 3px rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.02);
+    --shadow-md:0 4px 20px -2px rgba(0,0,0,.06),0 2px 8px -2px rgba(0,0,0,.03);
+    --shadow-lg:0 8px 30px -4px rgba(0,0,0,.08),0 4px 12px -2px rgba(0,0,0,.04);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.5;
+    -webkit-font-smoothing:antialiased;padding-bottom:110px;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 18px}
+  .icon-svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+  /* ===== Top bar ===== */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
+  .topbar h1{font-size:22px;font-weight:800;display:flex;align-items:center;gap:10px}
+  .topbar h1 .logo-badge{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#0d9488,#14b8a6);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 12px -2px rgba(13,148,136,.4)}
+  .topbar h1 .logo-badge svg{width:20px;height:20px}
+  .topbar-actions{display:flex;gap:4px}
+  .icon-action{cursor:pointer;border:none;background:transparent;width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:.15s}
+  .icon-action svg{width:19px;height:19px}
+  .icon-action:hover{background:#fff;color:var(--text);box-shadow:var(--shadow)}
+
+  /* ===== Main tabs ===== */
+  .main-tabs{display:flex;gap:4px;background:var(--border);border-radius:16px;padding:4px;margin-bottom:16px}
+  .main-tab{flex:1;cursor:pointer;border:none;background:transparent;padding:11px 6px;border-radius:13px;font-size:13px;font-weight:700;color:var(--muted);transition:.15s;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5px}
+  .main-tab.active{background:var(--card);color:var(--primary);box-shadow:var(--shadow)}
+  .main-tab .tab-badge{font-size:10px;font-weight:700;background:var(--border-2);color:var(--muted);padding:1px 7px;border-radius:8px;min-width:18px;text-align:center}
+  .main-tab.active .tab-badge{background:var(--primary-light);color:var(--primary)}
+  .page-content{display:none}
+  .page-content.active{display:block}
+
+  /* ===== Hero budget card ===== */
+  .hero{background:var(--card);border-radius:24px;padding:30px 26px;box-shadow:var(--shadow-md);margin-bottom:14px;position:relative;overflow:hidden}
+  .hero-ring-wrap{display:flex;align-items:center;gap:26px}
+  .hero-ring{position:relative;width:140px;height:140px;flex-shrink:0}
+  .hero-ring svg{transform:rotate(-90deg)}
+  .hero-ring-bg{stroke:#f1f5f9}
+  .hero-ring-fill{transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1),stroke .3s}
+  .hero-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .hero-center .hc-label{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+  .hero-center .hc-num{font-size:24px;font-weight:800;line-height:1.1}
+  .hero-center .hc-num .yen{font-size:14px;font-weight:600;color:var(--muted)}
+  .hero-info{flex:1;min-width:0}
+  .hero-info .hi-label{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:2px}
+  .hero-info .hi-spent{font-size:28px;font-weight:800;line-height:1.2}
+  .hero-info .hi-spent .yen{font-size:15px;font-weight:600;color:var(--muted)}
+  .hero-info .hi-of{font-size:13px;color:var(--muted);margin-top:2px}
+  .hero-edit{display:inline-flex;align-items:center;gap:5px;margin-top:10px;cursor:pointer;border:none;background:var(--bg);color:var(--primary);font-size:12px;font-weight:600;padding:6px 14px;border-radius:20px;transition:.15s}
+  .hero-edit svg{width:13px;height:13px}
+  .hero-edit:hover{background:var(--primary-light)}
+  .hero-pay{display:none;align-items:center;gap:6px;margin-top:8px;font-size:13px;font-weight:700;color:var(--danger)}
+  .hero-pay.show{display:flex}
+  .hero-pay svg{width:14px;height:14px}
+
+  /* alert banner */
+  .alert-inline{display:none;align-items:center;gap:8px;margin-top:18px;padding:12px 16px;border-radius:14px;font-size:13px;font-weight:600}
+  .alert-inline.show{display:flex}
+  .alert-inline.warn{background:var(--warn-light);color:#92400e}
+  .alert-inline.danger{background:var(--danger-light);color:#991b1b}
+  .alert-inline svg{width:16px;height:16px;flex-shrink:0}
+
+  /* ===== Quick stats ===== */
+  .quick-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+  .qs-item{background:var(--card);border-radius:var(--radius-sm);padding:16px 12px;box-shadow:var(--shadow);text-align:center;transition:.15s}
+  .qs-item:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
+  .qs-item .qs-num{font-size:18px;font-weight:800}
+  .qs-item .qs-num .yen{font-size:12px;color:var(--muted)}
+  .qs-item .qs-num .wan{font-size:12px;color:var(--muted);font-weight:600}
+  .qs-item .qs-label{font-size:11px;color:var(--muted);font-weight:600;margin-top:4px}
+
+  /* ===== Section title ===== */
+  .sec-title{font-size:15px;font-weight:700;margin:22px 0 14px;display:flex;align-items:center;gap:8px}
+  .sec-title svg{width:18px;height:18px;color:var(--primary)}
+
+  /* ===== Search bar ===== */
+  .search-bar{position:relative;margin-bottom:14px}
+  .search-bar .sb-ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);pointer-events:none}
+  .search-bar input{padding-left:46px;background:var(--card);box-shadow:var(--shadow);border-color:transparent}
+  .search-bar input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+
+  /* ===== Category cards (horizontal scroll) ===== */
+  .cat-scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;margin:0 -18px;padding-left:18px;padding-right:18px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .cat-scroll::-webkit-scrollbar{display:none}
+  .cat-card{flex-shrink:0;width:128px;background:var(--card);border-radius:var(--radius-sm);padding:16px;box-shadow:var(--shadow);cursor:pointer;transition:.15s;border:2px solid transparent;position:relative}
+  .cat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+  .cat-card.active{border-color:var(--primary);background:var(--primary-light)}
+  .cat-card .cc-icon-wrap{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+  .cat-card .cc-icon-wrap svg{width:22px;height:22px}
+  .cat-card .cc-name{font-size:12px;font-weight:600;color:var(--muted)}
+  .cat-card .cc-amt{font-size:17px;font-weight:800;margin-top:2px}
+  .cat-card .cc-bar{height:5px;background:var(--border);border-radius:3px;margin-top:10px;overflow:hidden}
+  .cat-card .cc-bar-fill{height:100%;border-radius:3px;transition:width .5s}
+  .cat-card .cc-pct{font-size:10px;color:var(--muted);margin-top:4px;font-weight:600}
+
+  /* ===== Records list (card style) ===== */
+  .rec-list{display:flex;flex-direction:column;gap:18px}
+  .month-group{}
+  .month-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 4px}
+  .month-head .mh-title{font-size:13px;font-weight:700;color:var(--text)}
+  .month-head .mh-total{font-size:13px;font-weight:700;color:var(--muted)}
+  .month-head .mh-total .yen{font-size:10px}
+  .month-items{display:flex;flex-direction:column;gap:10px}
+  .rec-item{background:var(--card);border-radius:var(--radius-sm);padding:16px 18px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px;cursor:pointer;transition:.15s;position:relative}
+  .rec-item:hover{box-shadow:var(--shadow-md)}
+  .rec-item:active{transform:scale(.98)}
+  .rec-item.unpaid{border-left:3px solid var(--danger)}
+  .rec-icon{width:46px;height:46px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .rec-icon svg{width:22px;height:22px}
+  .rec-body{flex:1;min-width:0}
+  .rec-note{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+  .pay-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:7px;flex-shrink:0;line-height:1.4}
+  .rec-meta{font-size:12px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec-amount{font-size:17px;font-weight:800;white-space:nowrap;flex-shrink:0}
+  .rec-amount .yen{font-size:13px;color:var(--muted);font-weight:600}
+  .rec-del{position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;background:var(--danger);color:#fff;border:none;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(239,68,68,.4)}
+  .rec-del svg{width:12px;height:12px;stroke:#fff}
+  .rec-item.show-del .rec-del{display:flex}
+
+  .empty-state{text-align:center;padding:48px 20px;color:var(--muted)}
+  .empty-state .es-icon{width:56px;height:56px;margin:0 auto 12px;border-radius:18px;background:var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .empty-state .es-icon svg{width:28px;height:28px}
+  .empty-state .es-text{font-size:15px;font-weight:600}
+  .empty-state .es-hint{font-size:12px;margin-top:4px}
+
+  /* ===== FAB ===== */
+  .fab{position:fixed;bottom:26px;right:50%;transform:translateX(280px);width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff;border:none;box-shadow:0 8px 24px -4px rgba(13,148,136,.5);cursor:pointer;transition:.2s;z-index:50;display:flex;align-items:center;justify-content:center}
+  .fab svg{width:28px;height:28px;stroke:#fff;stroke-width:2.5}
+  .fab:hover{transform:translateX(280px) scale(1.08);box-shadow:0 10px 28px -4px rgba(13,148,136,.6)}
+  .fab:active{transform:translateX(280px) scale(.92)}
+
+  /* ===== Modal ===== */
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100;align-items:flex-end;justify-content:center;padding:0;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .modal-bg.show{display:flex}
+  .modal{background:#fff;border-radius:24px 24px 0 0;padding:28px 22px 36px;width:100%;max-width:560px;box-shadow:0 -10px 40px rgba(0,0,0,.15);animation:slideUp .28s cubic-bezier(.4,0,.2,1);max-height:88vh;overflow-y:auto}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .modal-handle{width:40px;height:5px;background:var(--border-2);border-radius:3px;margin:0 auto 20px}
+  .modal h3{font-size:18px;font-weight:800;margin-bottom:18px;text-align:center}
+  .form-group{margin-bottom:16px}
+  label{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:7px}
+  input,select,textarea{width:100%;padding:13px 16px;border:1.5px solid var(--border-2);border-radius:14px;font-size:15px;font-family:inherit;background:#fff;color:var(--text);transition:.15s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+  .form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .form-row-2 .form-group{margin-bottom:16px}
+  .amt-input{font-size:24px !important;font-weight:800;text-align:center;padding:18px !important;border-radius:16px !important}
+  /* Category picker chips */
+  .cat-picker{display:flex;flex-wrap:wrap;gap:8px}
+  .cat-pick{cursor:pointer;border:2px solid var(--border-2);background:#fff;border-radius:14px;padding:10px 14px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;transition:.15s}
+  .cat-pick svg{width:16px;height:16px}
+  .cat-pick:hover{border-color:var(--primary);transform:translateY(-1px)}
+  .cat-pick.selected{border-width:2px}
+  /* Pay status picker */
+  .pay-picker{display:flex;gap:8px;flex-wrap:wrap}
+  .pay-pick{cursor:pointer;border:2px solid var(--border-2);background:#fff;border-radius:14px;padding:10px 16px;font-size:13px;font-weight:700;transition:.15s;color:var(--text)}
+  .pay-pick:hover{transform:translateY(-1px)}
+  .pay-pick.selected{color:#fff;border-color:transparent}
+  .modal-actions{display:flex;gap:10px;margin-top:10px}
+  .btn{cursor:pointer;border:none;border-radius:14px;padding:14px 20px;font-size:15px;font-weight:700;transition:.15s;flex:1}
+  .btn-primary{background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff;box-shadow:0 4px 14px -2px rgba(13,148,136,.4)}
+  .btn-primary:hover{box-shadow:0 6px 18px -2px rgba(13,148,136,.5);transform:translateY(-1px)}
+  .btn-ghost{background:#f1f5f9;color:var(--muted)}
+  .btn-ghost:hover{background:#e2e8f0;color:var(--text)}
+  .btn-danger{background:var(--danger-light);color:var(--danger)}
+  .btn-danger:hover{background:#fecaca}
+
+  /* Budget presets */
+  .budget-presets{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .budget-presets .cat-pick{padding:8px 16px}
+
+  /* Category manager */
+  .cat-mgr-list{max-height:280px;overflow-y:auto;margin-bottom:16px}
+  .cat-mgr-item{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--bg);margin-bottom:8px}
+  .cat-mgr-item .cmi-icon{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .cat-mgr-item .cmi-icon svg{width:18px;height:18px}
+  .cat-mgr-item .cmi-name{flex:1;font-size:14px;font-weight:600}
+  .cat-mgr-item .cmi-count{font-size:11px;color:var(--muted);font-weight:600}
+  .cat-mgr-item .cmi-del{cursor:pointer;border:none;background:transparent;color:var(--danger);font-size:12px;font-weight:700;padding:8px 12px;border-radius:10px}
+  .cat-mgr-item .cmi-del:hover{background:var(--danger-light)}
+  .cat-mgr-item.locked .cmi-del{opacity:.3;pointer-events:none}
+  .cat-mgr-add{display:flex;gap:8px}
+  .cat-mgr-add input{flex:1}
+  .cat-color-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .color-dot{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:.15s}
+  .color-dot.selected{border-color:var(--text)}
+
+  /* ===== Toast ===== */
+  .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(60px);background:#1e293b;color:#fff;padding:13px 26px;border-radius:14px;font-size:14px;font-weight:600;z-index:200;transition:.3s;opacity:0;white-space:nowrap;box-shadow:0 8px 24px -4px rgba(0,0,0,.3)}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .toast .toast-undo{color:var(--primary-light);font-weight:700;margin-left:12px;cursor:pointer}
+
+  /* ===== Gallery ===== */
+  .gallery-tabs{display:flex;gap:0;margin:22px 0 14px;background:var(--border);border-radius:14px;padding:4px}
+  .gallery-tab{flex:1;cursor:pointer;border:none;background:transparent;padding:10px;border-radius:11px;font-size:13px;font-weight:700;color:var(--muted);transition:.15s}
+  .gallery-tab.active{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+  .gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .gallery-item{position:relative;aspect-ratio:1;border-radius:var(--radius-sm);overflow:hidden;cursor:pointer;background:var(--border)}
+  .gallery-item img{width:100%;height:100%;object-fit:cover;transition:.2s}
+  .gallery-item:active img{transform:scale(.95)}
+  .gallery-item .gi-name{position:absolute;bottom:0;left:0;right:0;padding:18px 8px 6px;font-size:10px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gallery-item .gi-del{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(15,23,42,.6);color:#fff;border:none;display:flex;align-items:center;justify-content:center;opacity:0;transition:.15s;cursor:pointer}
+  .gallery-item:hover .gi-del{opacity:1}
+  .gallery-item .gi-del svg{width:13px;height:13px;stroke:#fff}
+  .gallery-upload{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;border:2px dashed var(--border-2);border-radius:var(--radius-sm);cursor:pointer;transition:.15s;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:14px}
+  .gallery-upload:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+  .gallery-upload svg{width:20px;height:20px}
+  .gallery-empty{text-align:center;padding:40px 20px;color:var(--muted)}
+  .gallery-empty .ge-icon{width:52px;height:52px;margin:0 auto 12px;border-radius:16px;background:var(--border);display:flex;align-items:center;justify-content:center}
+  .gallery-empty .ge-icon svg{width:26px;height:26px}
+  .gallery-empty .ge-text{font-size:14px;font-weight:600}
+  .gallery-empty .ge-hint{font-size:12px;margin-top:4px}
+  /* CAD link cards */
+  .cad-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .cad-quick-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:14px;background:var(--primary-light);color:var(--primary);font-size:13px;font-weight:600;text-decoration:none;transition:.15s;border:1px solid transparent}
+  .cad-quick-btn:hover{background:var(--primary);color:#fff}
+  .cad-quick-btn svg{width:17px;height:17px}
+  .cad-hint{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border-radius:14px;background:#fef9c3;border:1px solid #fde68a;color:#92400e;font-size:12px;line-height:1.6;margin-bottom:16px}
+  .cad-hint svg{width:16px;height:16px;flex-shrink:0;margin-top:1px;stroke:#b45309}
+  .cad-list{display:flex;flex-direction:column;gap:10px}
+  .cad-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid var(--border);box-shadow:var(--shadow-sm);transition:.15s}
+  .cad-card:hover{box-shadow:var(--shadow);border-color:var(--primary-light)}
+  .cad-card-icon{width:44px;height:44px;border-radius:12px;background:#eff6ff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .cad-card-icon svg{width:23px;height:23px;stroke:#2563eb}
+  .cad-card-body{flex:1;min-width:0}
+  .cad-card-name{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+  .cad-card-meta{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cad-card-meta .cm-tag{padding:1px 7px;border-radius:6px;background:#dbeafe;color:#1e40af;font-size:10px;font-weight:600}
+  .cad-card-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .cad-act{width:34px;height:34px;border-radius:10px;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;background:var(--border)}
+  .cad-act svg{width:16px;height:16px}
+  .cad-act.open{background:#dbeafe;color:#1e40af}
+  .cad-act.open:hover{background:#2563eb;color:#fff}
+  .cad-act.edit{background:#f3f4f6;color:var(--muted)}
+  .cad-act.edit:hover{background:var(--text);color:#fff}
+  .cad-act.del{background:#fee2e2;color:#dc2626}
+  .cad-act.del:hover{background:#dc2626;color:#fff}
+  .cad-empty{text-align:center;padding:50px 20px;color:var(--muted)}
+  .cad-empty .ce-icon{width:56px;height:56px;margin:0 auto 14px;border-radius:18px;background:#eff6ff;display:flex;align-items:center;justify-content:center}
+  .cad-empty .ce-icon svg{width:28px;height:28px;stroke:#2563eb}
+  .cad-empty .ce-text{font-size:14px;font-weight:600;margin-bottom:4px}
+  .cad-empty .ce-hint{font-size:12px;line-height:1.6;max-width:280px;margin:0 auto}
+  .cad-help{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;background:var(--primary-light);font-size:11px;line-height:1.5;color:var(--primary);margin:4px 0 4px}
+  .cad-help svg{width:15px;height:15px;flex-shrink:0;margin-top:1px}
+  /* Image viewer */
+  .viewer-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;align-items:center;justify-content:center;padding:20px;flex-direction:column}
+  .viewer-bg.show{display:flex}
+  .viewer-bg img{max-width:100%;max-height:80vh;border-radius:12px;object-fit:contain}
+  .viewer-name{color:#fff;font-size:14px;font-weight:600;margin-top:16px;text-align:center}
+  .viewer-close{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .viewer-close svg{width:22px;height:22px;stroke:#fff}
+  .viewer-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .viewer-nav svg{width:24px;height:24px;stroke:#fff}
+  .viewer-prev{left:16px}
+  .viewer-next{right:16px}
+
+  /* ===== Tips (装修小知识) ===== */
+  .tips-search{position:relative;margin-bottom:14px}
+  .tips-search .ts-ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);pointer-events:none}
+  .tips-search input{padding-left:46px;background:var(--card);box-shadow:var(--shadow);border:1.5px solid transparent;border-radius:14px}
+  .tips-search input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+  .tips-cat-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin:0 -18px;padding-left:18px;padding-right:18px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tips-cat-chips::-webkit-scrollbar{display:none}
+  .tips-chip{flex-shrink:0;cursor:pointer;border:2px solid var(--border-2);background:var(--card);border-radius:20px;padding:8px 16px;font-size:13px;font-weight:600;color:var(--muted);transition:.15s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .tips-chip svg{width:15px;height:15px}
+  .tips-chip.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+  .tips-chip .tc-count{font-size:10px;font-weight:700;background:var(--border);color:var(--muted);padding:1px 7px;border-radius:8px}
+  .tips-chip.active .tc-count{background:var(--primary);color:#fff}
+  .tip-card{background:var(--card);border-radius:var(--radius-sm);padding:18px 20px;box-shadow:var(--shadow);margin-bottom:12px;transition:.15s;border:1.5px solid transparent}
+  .tip-card.expanded{box-shadow:var(--shadow-md);border-color:var(--primary-light)}
+  .tip-card.fav{border-color:#fbbf24;background:linear-gradient(135deg,#fffbeb,#ffffff 40%)}
+  .tip-head{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+  .tip-icon{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .tip-icon svg{width:22px;height:22px}
+  .tip-body{flex:1;min-width:0}
+  .tip-title{font-size:15px;font-weight:700;line-height:1.4}
+  .tip-preview{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .tip-card.expanded .tip-preview{display:block;-webkit-line-clamp:unset}
+  .tip-detail{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-size:13.5px;color:var(--text);line-height:1.7;white-space:pre-line}
+  .tip-card.expanded .tip-detail{display:block}
+  .tip-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .tip-tag{font-size:10px;font-weight:700;padding:2px 9px;border-radius:7px}
+  .tip-actions{display:flex;gap:8px;margin-top:12px}
+  .tip-act{cursor:pointer;border:1.5px solid var(--border-2);background:#fff;border-radius:12px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--muted);transition:.15s;display:flex;align-items:center;gap:5px}
+  .tip-act svg{width:14px;height:14px}
+  .tip-act:hover{border-color:var(--primary);color:var(--primary)}
+  .tip-act.faved{border-color:#fbbf24;background:#fef3c7;color:#92400e}
+  .tip-act.faved svg{fill:#f59e0b;stroke:#f59e0b}
+  .tips-empty{text-align:center;padding:48px 20px;color:var(--muted)}
+  .tips-empty .te-icon{width:56px;height:56px;margin:0 auto 12px;border-radius:18px;background:var(--border);display:flex;align-items:center;justify-content:center}
+  .tips-empty .te-icon svg{width:28px;height:28px}
+  .tips-empty .te-text{font-size:15px;font-weight:600}
+  .tips-empty .te-hint{font-size:12px;margin-top:4px}
+
+  /* ===== Login page ===== */
+  .auth-overlay{
+    position:fixed;inset:0;z-index:9999;
+    background:linear-gradient(160deg,#f0fdfa 0%,#ccfbf1 40%,#f8fafc 100%);
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;transition:opacity .3s;
+  }
+  .auth-overlay.hidden{opacity:0;pointer-events:none}
+  .auth-card{
+    width:100%;max-width:380px;
+    background:var(--card);border-radius:28px;
+    padding:40px 32px 32px;box-shadow:0 20px 60px -12px rgba(13,148,136,.18),0 8px 24px -8px rgba(0,0,0,.06);
+    animation:authSlide .4s cubic-bezier(.16,1,.3,1);
+  }
+  @keyframes authSlide{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .auth-logo{
+    width:64px;height:64px;border-radius:20px;
+    background:linear-gradient(135deg,#0d9488,#14b8a6);
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 20px;box-shadow:0 8px 24px -4px rgba(13,148,136,.4);
+  }
+  .auth-logo svg{width:32px;height:32px;color:#fff}
+  .auth-title{text-align:center;font-size:24px;font-weight:800;margin-bottom:4px}
+  .auth-subtitle{text-align:center;font-size:14px;color:var(--muted);margin-bottom:32px}
+  .auth-field{margin-bottom:16px;position:relative}
+  .auth-field label{display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px}
+  .auth-field input{
+    width:100%;padding:14px 16px;border:2px solid var(--border-2);border-radius:16px;
+    font-size:16px;font-weight:500;color:var(--text);background:var(--bg);
+    transition:.15s;outline:none;
+  }
+  .auth-field input:focus{border-color:var(--primary);background:var(--card);box-shadow:0 0 0 4px rgba(13,148,136,.08)}
+  .auth-field .auth-icon-left{position:absolute;left:14px;top:42px;color:var(--muted);pointer-events:none}
+  .auth-field .auth-icon-left svg{width:18px;height:18px}
+  .auth-field input.with-icon{padding-left:44px}
+  .auth-toggle-pwd{position:absolute;right:14px;top:40px;cursor:pointer;color:var(--muted);background:none;border:none;padding:4px}
+  .auth-toggle-pwd svg{width:18px;height:18px}
+  .auth-btn{
+    width:100%;padding:15px;border:none;border-radius:16px;
+    background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff;
+    font-size:16px;font-weight:700;cursor:pointer;transition:.15s;
+    box-shadow:0 8px 20px -6px rgba(13,148,136,.4);
+    margin-top:8px;
+  }
+  .auth-btn:active{transform:scale(.98);box-shadow:0 4px 12px -4px rgba(13,148,136,.4)}
+  .auth-switch{text-align:center;margin-top:24px;font-size:14px;color:var(--muted)}
+  .auth-switch a{color:var(--primary);font-weight:600;cursor:pointer;text-decoration:none}
+  .auth-error{
+    background:var(--danger-light);color:var(--danger);border-radius:12px;
+    padding:10px 14px;font-size:13px;font-weight:500;margin-bottom:16px;
+    display:none;align-items:center;gap:8px;
+  }
+  .auth-error.show{display:flex}
+  .auth-error svg{width:16px;height:16px;flex-shrink:0}
+  .auth-hint{text-align:center;font-size:12px;color:var(--muted);margin-top:20px;line-height:1.6}
+
+  /* ===== Budget ring colors ===== */
+  .ring-ok{stroke:var(--success)}
+  .ring-warn{stroke:var(--warn)}
+  .ring-danger{stroke:var(--danger)}
+  .hero.over .hero-center .hc-num{color:var(--danger)}
+  .hero.over .hero-info .hi-spent{color:var(--danger)}
+
+  @media(max-width:560px){
+    .fab{right:20px;transform:none}
+    .fab:hover{transform:scale(1.08)}
+    .fab:active{transform:scale(.92)}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Login / Register ===== -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <svg viewBox="0 0 24 24" class="icon-svg" style="stroke-width:2.2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+    </div>
+    <div class="auth-title">装修助手</div>
+    <div class="auth-subtitle" id="authSubtitle">登录您的装修管家</div>
+    <div class="auth-error" id="authError"></div>
+    <div class="auth-field">
+      <label>账号</label>
+      <svg viewBox="0 0 24 24" class="icon-svg auth-icon-left"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <input type="text" id="authUser" class="with-icon" placeholder="请输入账号" autocomplete="username" maxlength="20">
+    </div>
+    <div class="auth-field">
+      <label>密码</label>
+      <svg viewBox="0 0 24 24" class="icon-svg auth-icon-left"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <input type="password" id="authPwd" class="with-icon" placeholder="请输入密码" autocomplete="current-password" maxlength="32">
+      <button class="auth-toggle-pwd" onclick="togglePwd()" id="pwdToggleBtn"><svg viewBox="0 0 24 24" class="icon-svg"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+    <div class="auth-field" id="authPwd2Field" style="display:none">
+      <label>确认密码</label>
+      <svg viewBox="0 0 24 24" class="icon-svg auth-icon-left"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><path d="M9 16l2 2 4-4"/></svg>
+      <input type="password" id="authPwd2" class="with-icon" placeholder="再输入一次密码" autocomplete="new-password" maxlength="32">
+    </div>
+    <button class="auth-btn" id="authSubmitBtn" onclick="handleAuth()">登录</button>
+    <div class="auth-switch" id="authSwitch">
+      还没有账号？<a onclick="switchAuthMode('register')">注册账号</a>
+    </div>
+    <div class="auth-hint" id="authHint">数据保存在本地浏览器，请牢记账号密码</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- Top bar -->
+  <div class="topbar">
+    <h1>
+      <span class="logo-badge"><svg viewBox="0 0 24 24" class="icon-svg" style="stroke-width:2.2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg></span>
+      装修助手
+    </h1>
+    <div class="topbar-actions" id="topbarActions">
+      <button class="icon-action" onclick="openCatManager()" title="分类管理"><svg viewBox="0 0 24 24" class="icon-svg"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="20" y2="12"/><line x1="10" y1="18" x2="20" y2="18"/><circle cx="3" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="6" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg></button>
+      <button class="icon-action" onclick="document.getElementById('importFile').click()" title="导入"><svg viewBox="0 0 24 24" class="icon-svg"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+      <button class="icon-action" onclick="exportData()" title="导出"><svg viewBox="0 0 24 24" class="icon-svg"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></button>
+      <button class="icon-action" onclick="handleLogout()" title="退出登录"><svg viewBox="0 0 24 24" class="icon-svg"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importData(event)">
+  </div>
+
+  <!-- Main tabs -->
+  <div class="main-tabs">
+    <button class="main-tab active" id="mtabAccounting" onclick="switchMainTab('accounting')">装修记账</button>
+    <button class="main-tab" id="mtabRender" onclick="switchMainTab('render')">装修效果图 <span class="tab-badge" id="badgeRender">0</span></button>
+    <button class="main-tab" id="mtabConstruction" onclick="switchMainTab('construction')">装修施工图 <span class="tab-badge" id="badgeConstruction">0</span></button>
+    <button class="main-tab" id="mtabTips" onclick="switchMainTab('tips')">装修小知识</button>
+  </div>
+
+  <!-- Page: Accounting -->
+  <div id="pageAccounting" class="page-content active">
+
+  <!-- Hero budget card -->
+  <div class="hero" id="heroCard">
+    <div class="hero-ring-wrap">
+      <div class="hero-ring">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle class="hero-ring-bg" cx="70" cy="70" r="60" fill="none" stroke-width="11"/>
+          <circle class="hero-ring-fill ring-ok" id="ringFill" cx="70" cy="70" r="60" fill="none" stroke-width="11" stroke-linecap="round" stroke-dasharray="376.99" stroke-dashoffset="376.99"/>
+        </svg>
+        <div class="hero-center">
+          <div class="hc-label" id="hcLabel">剩余预算</div>
+          <div class="hc-num"><span class="yen">¥</span><span id="hcNum">0</span></div>
+        </div>
+      </div>
+      <div class="hero-info">
+        <div class="hi-label">已花费</div>
+        <div class="hi-spent"><span class="yen">¥</span><span id="hiSpent">0</span></div>
+        <div class="hi-of">总预算 ¥<span id="hiBudget">0</span></div>
+        <div class="hero-pay" id="heroPay"><svg viewBox="0 0 24 24" class="icon-svg"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>待付 ¥<span id="hpUnpaid">0</span></div>
+        <button class="hero-edit" onclick="openBudgetModal()"><svg viewBox="0 0 24 24" class="icon-svg"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>修改预算</button>
+      </div>
+    </div>
+    <div class="alert-inline" id="alertBanner"></div>
+  </div>
+
+  <!-- Quick stats -->
+  <div class="quick-stats">
+    <div class="qs-item">
+      <div class="qs-num"><span class="yen">¥</span><span id="qsTotal">0</span></div>
+      <div class="qs-label">累计花费</div>
+    </div>
+    <div class="qs-item">
+      <div class="qs-num" id="qsCount">0</div>
+      <div class="qs-label">笔记录</div>
+    </div>
+    <div class="qs-item">
+      <div class="qs-num"><span class="yen">¥</span><span id="qsMonth">0</span></div>
+      <div class="qs-label">本月花费</div>
+    </div>
+  </div>
+
+  <!-- Category breakdown -->
+  <div class="sec-title"><svg viewBox="0 0 24 24" class="icon-svg"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-6"/></svg>分类花费</div>
+  <div class="cat-scroll" id="catScroll"></div>
+
+  <!-- Records -->
+  <div class="sec-title">
+    <svg viewBox="0 0 24 24" class="icon-svg"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>消费明细
+    <span id="filterTag" style="font-size:12px;font-weight:600;color:var(--primary);cursor:pointer;display:none;margin-left:auto" onclick="clearFilter()">✕ 全部</span>
+  </div>
+  <div class="search-bar">
+    <svg class="sb-ic icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="searchInput" placeholder="搜索品名 / 商户 / 备注" oninput="onSearch()">
+  </div>
+  <div class="rec-list" id="recList"></div>
+  </div><!-- /pageAccounting -->
+
+  <!-- Page: Render Gallery -->
+  <div id="pageRender" class="page-content">
+    <div class="gallery-upload" onclick="document.getElementById('galleryInputRender').click()">
+      <svg viewBox="0 0 24 24" class="icon-svg"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      上传效果图
+    </div>
+    <input type="file" id="galleryInputRender" accept="image/*" multiple style="display:none" onchange="handleGalleryUpload(event,'render')">
+    <div class="gallery-grid" id="galleryGridRender"></div>
+  </div>
+
+  <!-- Page: Construction CAD Links -->
+  <div id="pageConstruction" class="page-content">
+    <div class="cad-toolbar">
+      <button class="btn btn-primary" onclick="openCadLinkModal()">
+        <svg viewBox="0 0 24 24" class="icon-svg"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        添加CAD图纸
+      </button>
+      <a class="cad-quick-btn" href="https://cad.everdrawing.com/web" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" class="icon-svg"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        打开CAD快速看图网页版
+      </a>
+    </div>
+    <div class="cad-hint">
+      <svg viewBox="0 0 24 24" class="icon-svg"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      先在CAD快速看图云盘上传图纸，拿到「分享链接」填进来，点击即可在线查看（手机电脑都能看）
+    </div>
+    <div class="cad-list" id="cadList"></div>
+  </div>
+
+  <!-- Page: Tips -->
+  <div id="pageTips" class="page-content">
+    <div class="tips-search">
+      <svg class="ts-ic icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="tipsSearch" placeholder="搜索装修知识" oninput="onTipsSearch()">
+    </div>
+    <div class="tips-cat-chips" id="tipsCatChips"></div>
+    <div id="tipsList"></div>
+    <button class="btn btn-ghost" style="width:100%;margin-top:6px;color:var(--primary);border:1.5px dashed var(--border-2)" onclick="openTipModal()">＋ 添加我的笔记</button>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fabBtn" onclick="openAddModal()"><svg viewBox="0 0 24 24" class="icon-svg"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+
+<!-- Add/Edit Modal -->
+<div class="modal-bg" id="addModal" onclick="if(event.target===this)closeAddModal()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3 id="modalTitle">记一笔消费</h3>
+    <div class="form-group">
+      <label>金额</label>
+      <input type="number" id="fAmount" class="amt-input" placeholder="0" min="0" step="0.01" inputmode="decimal">
+    </div>
+    <div class="form-group">
+      <label>买了什么</label>
+      <input type="text" id="fItem" placeholder="如：冰箱、地砖、水电改造" style="font-size:16px;font-weight:600">
+    </div>
+    <div class="form-group">
+      <label>付款状态</label>
+      <div class="pay-picker" id="payPicker"></div>
+    </div>
+    <div class="form-group">
+      <label>分类</label>
+      <div class="cat-picker" id="catPicker"></div>
+    </div>
+    <div class="form-row-2">
+      <div class="form-group">
+        <label>日期</label>
+        <input type="date" id="fDate">
+      </div>
+      <div class="form-group">
+        <label>商户（选填）</label>
+        <input type="text" id="fVendor" placeholder="如：建材城">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>备注（选填）</label>
+      <input type="text" id="fNote" placeholder="如：80×80 共30片">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeAddModal()">取消</button>
+      <button class="btn btn-primary" id="saveBtn" onclick="saveExpense()">添加记录</button>
+    </div>
+  </div>
+</div>
+
+<!-- Budget Modal -->
+<div class="modal-bg" id="budgetModal" onclick="if(event.target===this)closeBudgetModal()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>设置总预算</h3>
+    <div class="form-group">
+      <label>装修总预算（元）</label>
+      <input type="number" id="budgetInput" class="amt-input" min="0" step="1000" placeholder="如 300000" inputmode="numeric">
+    </div>
+    <div class="budget-presets">
+      <button class="cat-pick" onclick="setBudgetPreset(100000)">10万</button>
+      <button class="cat-pick" onclick="setBudgetPreset(200000)">20万</button>
+      <button class="cat-pick" onclick="setBudgetPreset(300000)">30万</button>
+      <button class="cat-pick" onclick="setBudgetPreset(500000)">50万</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeBudgetModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveBudget()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Category Manager Modal -->
+<div class="modal-bg" id="catModal" onclick="if(event.target===this)closeCatManager()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>分类管理</h3>
+    <div class="cat-mgr-list" id="catMgrList"></div>
+    <div class="form-group">
+      <label>添加新分类</label>
+      <div class="cat-mgr-add">
+        <input type="text" id="newCatName" placeholder="如：门窗、定制柜、拆除费" maxlength="6">
+        <button class="btn btn-primary" style="flex:none;padding:13px 20px" onclick="addCat()">添加</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>选择颜色</label>
+      <div class="cat-color-row" id="catColorRow"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeCatManager()">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tip Note Modal -->
+<div class="modal-bg" id="cadModal" onclick="if(event.target===this)closeCadLinkModal()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3 id="cadModalTitle">添加CAD图纸</h3>
+    <div class="form-group">
+      <label>图纸名称</label>
+      <input type="text" id="cadName" placeholder="如：一层平面图、水电走向图" maxlength="30">
+    </div>
+    <div class="form-group">
+      <label>CAD快速看图分享链接</label>
+      <input type="url" id="cadUrl" placeholder="粘贴快看云盘的分享链接">
+    </div>
+    <div class="form-group">
+      <label>备注（选填）</label>
+      <input type="text" id="cadNote" placeholder="如：最新版、含标注" maxlength="50">
+    </div>
+    <div class="cad-help">
+      <svg viewBox="0 0 24 24" class="icon-svg"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>怎么拿链接？在CAD快速看图云盘打开图纸 → 点「分享」→ 复制链接粘贴到这里</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeCadLinkModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveCadLink()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tip Note Modal -->
+<div class="modal-bg" id="tipModal" onclick="if(event.target===this)closeTipModal()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3 id="tipModalTitle">添加装修笔记</h3>
+    <div class="form-group">
+      <label>标题</label>
+      <input type="text" id="tipTitle" placeholder="如：瓷砖选购要点" style="font-size:16px;font-weight:600">
+    </div>
+    <div class="form-group">
+      <label>分类</label>
+      <div class="cat-picker" id="tipCatPicker"></div>
+    </div>
+    <div class="form-group">
+      <label>内容</label>
+      <textarea id="tipContent" placeholder="写下你学到的装修知识..." rows="5" style="resize:vertical;min-height:100px"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeTipModal()">取消</button>
+      <button class="btn btn-primary" id="tipSaveBtn" onclick="saveTip()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image Viewer -->
+<div class="viewer-bg" id="viewerBg" onclick="if(event.target===this)closeViewer()">
+  <button class="viewer-close" onclick="closeViewer()"><svg viewBox="0 0 24 24" class="icon-svg"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  <button class="viewer-nav viewer-prev" id="viewerPrev" onclick="viewerSlide(-1)"><svg viewBox="0 0 24 24" class="icon-svg"><polyline points="15 18 9 12 15 6"/></svg></button>
+  <button class="viewer-nav viewer-next" id="viewerNext" onclick="viewerSlide(1)"><svg viewBox="0 0 24 24" class="icon-svg"><polyline points="9 18 15 12 9 6"/></svg></button>
+  <img id="viewerImg" src="">
+  <div class="viewer-name" id="viewerName"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 登录系统 ===== */
+const AUTH_KEY = 'reno_auth';
+const SESSION_KEY = 'reno_session';
+let authMode = 'login'; // 'login' | 'register'
+
+/* 简易哈希（非加密安全，防明文存储） */
+function simpleHash(str){
+  let h = 5381;
+  for(let i=0;i<str.length;i++){ h = ((h<<5)+h) + str.charCodeAt(i); h = h & 0x7fffffff; }
+  return h.toString(36);
+}
+
+function getAuth(){
+  try{ return JSON.parse(localStorage.getItem(AUTH_KEY)); }catch(e){ return null; }
+}
+
+function getSession(){
+  try{ return JSON.parse(sessionStorage.getItem(SESSION_KEY)); }catch(e){ return null; }
+}
+
+function isLoggedIn(){
+  const s = getSession();
+  if(!s || !s.user) return false;
+  // session 有效期 7 天
+  if(Date.now() - s.ts > 7*24*3600*1000){ sessionStorage.removeItem(SESSION_KEY); return false; }
+  return true;
+}
+
+function showAuthError(msg){
+  const el = $('authError');
+  el.innerHTML = '<svg viewBox="0 0 24 24" class="icon-svg"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' + msg;
+  el.classList.add('show');
+}
+function clearAuthError(){ $('authError').classList.remove('show'); }
+
+function switchAuthMode(mode){
+  authMode = mode;
+  clearAuthError();
+  if(mode === 'register'){
+    $('authSubtitle').textContent = '创建您的装修管家账号';
+    $('authSubmitBtn').textContent = '注册';
+    $('authPwd2Field').style.display = 'block';
+    $('authSwitch').innerHTML = '已有账号？<a onclick="switchAuthMode(\'login\')">返回登录</a>';
+    $('authHint').textContent = '账号密码仅保存在本地浏览器，请牢记';
+    $('authUser').setAttribute('autocomplete','new-username');
+  } else {
+    $('authSubtitle').textContent = '登录您的装修管家';
+    $('authSubmitBtn').textContent = '登录';
+    $('authPwd2Field').style.display = 'none';
+    $('authSwitch').innerHTML = '还没有账号？<a onclick="switchAuthMode(\'register\')">注册账号</a>';
+    $('authHint').textContent = '数据保存在本地浏览器，请牢记账号密码';
+    $('authUser').setAttribute('autocomplete','username');
+  }
+  $('authPwd').value = '';
+  $('authPwd2').value = '';
+}
+
+function togglePwd(){
+  const inp = $('authPwd');
+  const inp2 = $('authPwd2');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  if(inp2) inp2.type = show ? 'text' : 'password';
+}
+
+function handleAuth(){
+  const user = $('authUser').value.trim();
+  const pwd = $('authPwd').value;
+  clearAuthError();
+
+  if(!user){ showAuthError('请输入账号'); return; }
+  if(user.length < 2){ showAuthError('账号至少 2 个字符'); return; }
+  if(!pwd){ showAuthError('请输入密码'); return; }
+  if(pwd.length < 4){ showAuthError('密码至少 4 位'); return; }
+
+  if(authMode === 'register'){
+    const pwd2 = $('authPwd2').value;
+    if(pwd !== pwd2){ showAuthError('两次密码不一致'); return; }
+    const existing = getAuth();
+    if(existing && existing.user === user){ showAuthError('该账号已存在，请直接登录'); return; }
+    // 保存账号
+    localStorage.setItem(AUTH_KEY, JSON.stringify({ user: user, pwd: simpleHash(pwd) }));
+    // 自动登录
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ user: user, ts: Date.now() }));
+    enterApp();
+    toast('✓ 注册成功，欢迎使用');
+  } else {
+    const auth = getAuth();
+    if(!auth){ showAuthError('账号不存在，请先注册'); return; }
+    if(auth.user !== user){ showAuthError('账号不正确'); return; }
+    if(auth.pwd !== simpleHash(pwd)){ showAuthError('密码不正确'); return; }
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ user: user, ts: Date.now() }));
+    enterApp();
+    toast('✓ 登录成功');
+  }
+}
+
+function enterApp(){
+  $('authOverlay').classList.add('hidden');
+  setTimeout(()=>{ $('authOverlay').style.display='none'; }, 300);
+  bootApp();
+}
+
+function handleLogout(){
+  if(!confirm('确定退出登录吗？')) return;
+  sessionStorage.removeItem(SESSION_KEY);
+  $('authUser').value = '';
+  $('authPwd').value = '';
+  $('authPwd2').value = '';
+  switchAuthMode('login');
+  $('authOverlay').style.display = 'flex';
+  $('authOverlay').classList.remove('hidden');
+}
+
+/* 回车键登录 */
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && $('authOverlay').style.display !== 'none' && !$('authOverlay').classList.contains('hidden')){
+    handleAuth();
+  }
+});
+
+/* ===== 数据层 ===== */
+const STORE_KEY = 'reno_tracker_v2';
+
+/* SVG 图标定义 —— 统一线条风格，圆角端点 */
+const ICONS = {
+  主材: '<svg viewBox="0 0 24 24" class="icon-svg"><rect x="3" y="4" width="18" height="5" rx="1"/><rect x="3" y="10" width="18" height="5" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/><line x1="9" y1="4" x2="9" y2="9"/><line x1="15" y1="10" x2="15" y2="15"/><line x1="9" y1="16" x2="9" y2="20"/></svg>',
+  辅材: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+  人工: '<svg viewBox="0 0 24 24" class="icon-svg"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>',
+  家具家电: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M3 12V8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4"/><path d="M3 12a2 2 0 0 0-2 2v4a1 1 0 0 0 1 1h1v-3h18v3h1a1 1 0 0 0 1-1v-4a2 2 0 0 0-2-2"/><path d="M7 8v4M17 8v4"/></svg>',
+  软装: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M12 22V10"/><path d="M5 13c0-3 3-5 7-5s7 2 7 5c0 2-3 3-7 3s-7-1-7-3z"/><path d="M12 10c0-3 2-5 5-5"/><path d="M9 22h6"/></svg>',
+  设计费: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M3 21l7-7"/><circle cx="14" cy="10" r="7"/><path d="M11 10h6M14 7v6"/></svg>',
+  监理费: '<svg viewBox="0 0 24 24" class="icon-svg"><rect x="6" y="4" width="12" height="18" rx="2"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/><path d="M9 12l2 2 4-4"/></svg>',
+  其他: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+  // 通用
+  alert: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  empty: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg>',
+  search: '<svg viewBox="0 0 24 24" class="icon-svg"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" class="icon-svg"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  image: '<svg viewBox="0 0 24 24" class="icon-svg"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+  expand: '<svg viewBox="0 0 24 24" class="icon-svg"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" class="icon-svg"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  chevL: '<svg viewBox="0 0 24 24" class="icon-svg"><polyline points="15 18 9 12 15 6"/></svg>',
+  chevR: '<svg viewBox="0 0 24 24" class="icon-svg"><polyline points="9 18 15 12 9 6"/></svg>',
+  book: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" class="icon-svg"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  lightbulb: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>',
+  wrench: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+  ruler: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M21.3 8.7l-8.6 8.6c-.2.2-.5.2-.7 0L2.7 8.7c-.2-.2-.2-.5 0-.7L7.3 3.4l.7-.7c.2-.2.5-.2.7 0l4.6 4.6 4.6-4.6c.2-.2.5-.2.7 0l2.7 2.7c.2.2.2.5 0 .7z"/></svg>',
+  home: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>',
+  coins: '<svg viewBox="0 0 24 24" class="icon-svg"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>',
+  clipboard: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" class="icon-svg"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+};
+
+/* 默认分类 */
+const DEFAULT_CATS = [
+  {key:'主材',color:'#0d9488',bg:'#ccfbf1'},
+  {key:'辅材',color:'#6366f1',bg:'#e0e7ff'},
+  {key:'人工',color:'#f59e0b',bg:'#fef3c7'},
+  {key:'家具家电',color:'#ec4899',bg:'#fce7f3'},
+  {key:'软装',color:'#8b5cf6',bg:'#ede9fe'},
+  {key:'设计费',color:'#06b6d4',bg:'#cffafe'},
+  {key:'监理费',color:'#84cc16',bg:'#ecfccb'},
+  {key:'其他',color:'#94a3b8',bg:'#f1f5f9'},
+];
+
+/* 付款状态 */
+const PAY_STATUS = [
+  {key:'full',label:'全款',color:'#22c55e',bg:'#dcfce7'},
+  {key:'deposit',label:'定金',color:'#f59e0b',bg:'#fef3c7'},
+  {key:'balance',label:'尾款',color:'#6366f1',bg:'#e0e7ff'},
+  {key:'unpaid',label:'待付',color:'#ef4444',bg:'#fee2e2'},
+];
+const PAY_MAP = Object.fromEntries(PAY_STATUS.map(p=>[p.key,p]));
+
+/* 新增分类的颜色池 */
+const COLOR_POOL = ['#0d9488','#6366f1','#f59e0b','#ec4899','#8b5cf6','#06b6d4','#84cc16','#f43f5e','#14b8a6','#a855f7','#f97316','#0891b2'];
+const BG_POOL = ['#ccfbf1','#e0e7ff','#fef3c7','#fce7f3','#ede9fe','#cffafe','#ecfccb','#fee2e2','#ccfbf1','#f3e8ff','#ffedd5','#cffafe'];
+
+function catIcon(key){ return ICONS[key] || ICONS['其他']; }
+function catMap(){ return Object.fromEntries(state.cats.map(c=>[c.key,c])); }
+
+let state = { budget: 300000, expenses: [], cats: [...DEFAULT_CATS], cadLinks: [] };
+let activeFilter = 'all';
+let editingId = null;
+let selectedCat = DEFAULT_CATS[0].key;
+let selectedPay = 'full';
+let searchText = '';
+let selectedNewColor = COLOR_POOL[0];
+let undoTimer = null;
+let undoData = null;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(typeof d.budget==='number') state.budget = d.budget;
+      if(Array.isArray(d.expenses)) state.expenses = d.expenses.map(e=>({...e, payStatus: e.payStatus||'full'}));
+      if(Array.isArray(d.cats) && d.cats.length) state.cats = d.cats;
+      if(Array.isArray(d.cadLinks)) state.cadLinks = d.cadLinks;
+      // 兼容 v1 旧数据
+      if(!localStorage.getItem(STORE_KEY+'_v2_migrated')){
+        const oldRaw = localStorage.getItem('reno_tracker_v1');
+        if(oldRaw && state.expenses.length===0){
+          const old = JSON.parse(oldRaw);
+          if(Array.isArray(old.expenses)) state.expenses = old.expenses.map(e=>({...e, payStatus:'full'}));
+          if(typeof old.budget==='number') state.budget = old.budget;
+        }
+        localStorage.setItem(STORE_KEY+'_v2_migrated','1');
+      }
+    }
+  }catch(e){}
+}
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+/* ===== 工具 ===== */
+const $ = id => document.getElementById(id);
+function fmt(n){ return Number(n).toLocaleString('zh-CN',{minimumFractionDigits:0,maximumFractionDigits:2}); }
+/* 万元显示：≥1万显示「X.X万」，否则精确元 */
+function fmtCn(n){
+  n = Number(n);
+  if(n >= 10000){
+    const w = (n/10000).toFixed(1).replace(/\.0$/,'');
+    return w + '万';
+  }
+  return fmt(n);
+}
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function monthLabel(ym){
+  const [y,m] = ym.split('-');
+  return y+'年'+parseInt(m,10)+'月';
+}
+function toast(msg, undoFn){
+  const t=$('toast');
+  if(undoFn){
+    t.innerHTML = msg + '<span class="toast-undo" id="toastUndo">撤销</span>';
+    $('toastUndo').onclick = ()=>{ clearTimeout(undoTimer); undoFn(); toast('已恢复'); };
+  } else {
+    t.textContent=msg;
+  }
+  t.classList.add('show'); clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'), undoFn?3000:1800);
+}
+
+/* ===== 渲染：Hero 预算卡 ===== */
+function renderHero(){
+  const total = state.expenses.reduce((s,e)=>s+Number(e.amount),0);
+  const unpaid = state.expenses.filter(e=>e.payStatus==='unpaid').reduce((s,e)=>s+Number(e.amount),0);
+  const budget = state.budget;
+  const remaining = budget - total;
+  const pct = budget>0 ? (total/budget*100) : 0;
+
+  let level = 'ok';
+  if(pct>=100) level='danger';
+  else if(pct>=80) level='warn';
+
+  const C = 2 * Math.PI * 60;
+  const ring = $('ringFill');
+  const shownPct = Math.min(pct, 100);
+  ring.style.strokeDashoffset = C - (C * shownPct / 100);
+  ring.className = 'hero-ring-fill ring-' + level;
+
+  const heroCard = $('heroCard');
+  if(remaining < 0){
+    heroCard.classList.add('over');
+    $('hcLabel').textContent = '已超支';
+    $('hcNum').textContent = fmtCn(Math.abs(remaining));
+  } else {
+    heroCard.classList.remove('over');
+    $('hcLabel').textContent = '剩余预算';
+    $('hcNum').textContent = fmtCn(remaining);
+  }
+
+  $('hiSpent').textContent = fmtCn(total);
+  $('hiBudget').textContent = fmtCn(budget);
+
+  // 待付
+  const payEl = $('heroPay');
+  if(unpaid > 0){
+    payEl.classList.add('show');
+    $('hpUnpaid').textContent = fmtCn(unpaid);
+  } else {
+    payEl.classList.remove('show');
+  }
+
+  // Alert
+  const banner = $('alertBanner');
+  banner.className = 'alert-inline';
+  if(level==='danger'){
+    banner.classList.add('show','danger');
+    banner.innerHTML = ICONS.alert + `已超支 ¥${fmtCn(Math.abs(remaining))}，建议复盘控制后续开支`;
+  } else if(level==='warn'){
+    banner.classList.add('show','warn');
+    banner.innerHTML = ICONS.alert + `已用 ${pct.toFixed(0)}%，剩余 ¥${fmtCn(remaining)}，注意控制`;
+  }
+}
+
+/* ===== 渲染：Quick stats ===== */
+function renderQuickStats(){
+  const total = state.expenses.reduce((s,e)=>s+Number(e.amount),0);
+  $('qsTotal').textContent = fmtCn(total);
+  $('qsCount').textContent = state.expenses.length;
+  // 本月花费
+  const now = new Date();
+  const ym = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  const monthTotal = state.expenses.filter(e=>e.date.startsWith(ym)).reduce((s,e)=>s+Number(e.amount),0);
+  $('qsMonth').textContent = fmtCn(monthTotal);
+}
+
+/* ===== 渲染：分类卡片 ===== */
+function renderCatCards(){
+  const CM = catMap();
+  const totals = {};
+  state.expenses.forEach(e=>{ totals[e.category]=(totals[e.category]||0)+Number(e.amount); });
+  const grand = Object.values(totals).reduce((s,v)=>s+v,0);
+
+  $('catScroll').innerHTML = state.cats.map(c=>{
+    const val = totals[c.key] || 0;
+    const pct = grand>0 ? (val/grand*100).toFixed(0) : 0;
+    const has = val>0;
+    return `<div class="cat-card ${activeFilter===c.key?'active':''}" onclick="toggleFilter('${c.key}')">
+      <div class="cc-icon-wrap" style="background:${c.bg}"><span style="color:${c.color}">${catIcon(c.key)}</span></div>
+      <div class="cc-name">${c.key}</div>
+      <div class="cc-amt" style="color:${has?c.color:'var(--muted)'}">${has?'¥'+fmtCn(val):'—'}</div>
+      <div class="cc-bar"><div class="cc-bar-fill" style="width:${pct}%;background:${c.color}"></div></div>
+      <div class="cc-pct">${has?pct+'%':'未记录'}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ===== 渲染：记录列表（按月分组） ===== */
+function renderRecords(){
+  const list = $('recList');
+  let items = [...state.expenses].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  if(activeFilter!=='all') items = items.filter(e=>e.category===activeFilter);
+  // 搜索过滤
+  const q = searchText.trim().toLowerCase();
+  if(q) items = items.filter(e=>{
+    return [e.item,e.vendor,e.note,e.category].some(v=>(v||'').toLowerCase().includes(q));
+  });
+
+  if(!items.length){
+    if(state.expenses.length===0){
+      list.innerHTML = `<div class="empty-state">
+        <div class="es-icon">${ICONS.empty}</div>
+        <div class="es-text">还没有记录</div>
+        <div class="es-hint">点击右下角 ＋ 记第一笔装修花费</div>
+      </div>`;
+    } else {
+      list.innerHTML = `<div class="empty-state">
+        <div class="es-icon">${ICONS.search}</div>
+        <div class="es-text">${q?'没搜到匹配记录':'该分类暂无记录'}</div>
+        <div class="es-hint">${q?'换个关键词试试':'点击「全部」查看所有消费'}</div>
+      </div>`;
+    }
+    return;
+  }
+
+  // 按月分组
+  const months = {};
+  items.forEach(e=>{
+    const m = (e.date||todayStr()).slice(0,7);
+    (months[m] = months[m]||[]).push(e);
+  });
+  const sortedMonths = Object.keys(months).sort().reverse();
+
+  const CM = catMap();
+  list.innerHTML = sortedMonths.map(m=>{
+    const monthItems = months[m];
+    const monthTotal = monthItems.reduce((s,e)=>s+Number(e.amount),0);
+    const monthUnpaid = monthItems.filter(e=>e.payStatus==='unpaid').reduce((s,e)=>s+Number(e.amount),0);
+    const itemsHtml = monthItems.map(e=>{
+      const c = CM[e.category] || {color:'#94a3b8',bg:'#f1f5f9',key:e.category};
+      const dateShort = (e.date||todayStr()).slice(8);
+      const title = e.item || c.key;
+      const subParts = [e.date.slice(5)];
+      if(e.vendor) subParts.push(e.vendor);
+      if(e.note) subParts.push(e.note);
+      const p = PAY_MAP[e.payStatus] || PAY_MAP['full'];
+      const showTag = e.payStatus && e.payStatus!=='full';
+      return `<div class="rec-item ${e.payStatus==='unpaid'?'unpaid':''}" onclick="openEdit('${e.id}')" oncontextmenu="event.preventDefault();this.classList.toggle('show-del')">
+        <div class="rec-icon" style="background:${c.bg}"><span style="color:${c.color}">${catIcon(e.category)}</span></div>
+        <div class="rec-body">
+          <div class="rec-note">${title}${showTag?`<span class="pay-tag" style="background:${p.bg};color:${p.color}">${p.label}</span>`:''}</div>
+          <div class="rec-meta">
+            <span>${subParts.join(' · ')}</span>
+            <span style="color:${c.color};font-weight:600">· ${c.key}</span>
+          </div>
+        </div>
+        <div class="rec-amount" style="color:${e.payStatus==='unpaid'?'var(--danger)':'var(--text)'}"><span class="yen">¥</span>${fmt(e.amount)}</div>
+        <button class="rec-del" onclick="event.stopPropagation();delExpense('${e.id}')"><svg viewBox="0 0 24 24" class="icon-svg"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>`;
+    }).join('');
+    return `<div class="month-group">
+      <div class="month-head">
+        <span class="mh-title">${monthLabel(m)}</span>
+        <span class="mh-total">${monthUnpaid>0?`待付 ¥${fmtCn(monthUnpaid)} · `:''}共 ¥${fmtCn(monthTotal)}</span>
+      </div>
+      <div class="month-items">${itemsHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ===== 渲染：分类选择器（表单内） ===== */
+function renderCatPicker(){
+  const CM = catMap();
+  $('catPicker').innerHTML = state.cats.map(c=>{
+    const sel = selectedCat===c.key;
+    return `<div class="cat-pick ${sel?'selected':''}" onclick="selectCat('${c.key}')" style="${sel?'border-color:'+c.color+';background:'+c.bg+';color:'+c.color:''}">
+      <span style="color:${c.color}">${catIcon(c.key)}</span> ${c.key}
+    </div>`;
+  }).join('');
+}
+function selectCat(key){ selectedCat = key; renderCatPicker(); }
+
+/* ===== 渲染：付款状态选择器 ===== */
+function renderPayPicker(){
+  $('payPicker').innerHTML = PAY_STATUS.map(p=>{
+    const sel = selectedPay===p.key;
+    return `<div class="pay-pick ${sel?'selected':''}" onclick="selectPay('${p.key}')" style="${sel?'background:'+p.color+';border-color:'+p.color:''}">${p.label}</div>`;
+  }).join('');
+}
+function selectPay(key){ selectedPay = key; renderPayPicker(); }
+
+/* ===== 渲染：筛选标签 ===== */
+function renderFilterTag(){
+  const tag = $('filterTag');
+  if(activeFilter!=='all'){
+    const CM = catMap();
+    const c = CM[activeFilter];
+    tag.style.display = 'inline-block';
+    tag.textContent = '✕ ' + (c?c.key:activeFilter);
+    tag.onclick = clearFilter;
+  } else {
+    tag.style.display = 'none';
+  }
+}
+
+function renderAll(){ renderHero(); renderQuickStats(); renderCatCards(); renderFilterTag(); renderRecords(); }
+
+/* ===== 筛选 / 搜索 ===== */
+function toggleFilter(key){
+  activeFilter = activeFilter===key ? 'all' : key;
+  renderCatCards(); renderFilterTag(); renderRecords();
+}
+function clearFilter(){ activeFilter='all'; renderCatCards(); renderFilterTag(); renderRecords(); }
+function onSearch(){ searchText = $('searchInput').value; renderRecords(); }
+
+/* ===== 添加/编辑 ===== */
+function openAddModal(){
+  editingId = null;
+  selectedCat = state.cats[0].key;
+  selectedPay = 'full';
+  $('modalTitle').textContent = '记一笔消费';
+  $('saveBtn').textContent = '添加记录';
+  $('fAmount').value = '';
+  $('fItem').value = '';
+  $('fVendor').value = '';
+  $('fNote').value = '';
+  $('fDate').value = todayStr();
+  renderCatPicker(); renderPayPicker();
+  $('addModal').classList.add('show');
+  setTimeout(()=>$('fAmount').focus(),300);
+}
+function closeAddModal(){ $('addModal').classList.remove('show'); }
+
+function openEdit(id){
+  const e = state.expenses.find(x=>x.id===id);
+  if(!e) return;
+  editingId = id;
+  selectedCat = e.category;
+  selectedPay = e.payStatus || 'full';
+  $('modalTitle').textContent = '编辑记录';
+  $('saveBtn').textContent = '保存修改';
+  $('fAmount').value = e.amount;
+  $('fItem').value = e.item||'';
+  $('fVendor').value = e.vendor||'';
+  $('fNote').value = e.note||'';
+  $('fDate').value = e.date;
+  renderCatPicker(); renderPayPicker();
+  $('addModal').classList.add('show');
+}
+
+function saveExpense(){
+  const amount = parseFloat($('fAmount').value);
+  if(!amount || amount<=0){ toast('请输入有效金额'); $('fAmount').focus(); return; }
+  const data = {
+    amount: amount,
+    item: $('fItem').value.trim(),
+    payStatus: selectedPay,
+    category: selectedCat,
+    date: $('fDate').value || todayStr(),
+    vendor: $('fVendor').value.trim(),
+    note: $('fNote').value.trim(),
+  };
+  if(editingId){
+    const e = state.expenses.find(x=>x.id===editingId);
+    if(e){ Object.assign(e, data); toast('✓ 已更新'); }
+  } else {
+    data.id = uid();
+    state.expenses.push(data);
+    toast('✓ 已记录 ¥'+fmtCn(amount));
+  }
+  save(); renderAll(); closeAddModal();
+}
+
+function delExpense(id){
+  const idx = state.expenses.findIndex(e=>e.id===id);
+  if(idx<0) return;
+  undoData = state.expenses.splice(idx,1)[0];
+  save(); renderAll();
+  toast('已删除「'+(undoData.item||undoData.category)+'」', ()=>{
+    state.expenses.splice(idx,0,undoData);
+    save(); renderAll();
+    undoData = null;
+  });
+}
+
+/* ===== 预算 ===== */
+function openBudgetModal(){
+  $('budgetInput').value = state.budget;
+  $('budgetModal').classList.add('show');
+  setTimeout(()=>$('budgetInput').focus(),300);
+}
+function closeBudgetModal(){ $('budgetModal').classList.remove('show'); }
+function setBudgetPreset(v){ $('budgetInput').value = v; }
+function saveBudget(){
+  const v = parseFloat($('budgetInput').value);
+  if(isNaN(v)||v<0){ toast('请输入有效金额'); return; }
+  state.budget = v; save(); renderAll(); closeBudgetModal();
+  toast('✓ 预算已设为 ¥'+fmtCn(v));
+}
+
+/* ===== 分类管理 ===== */
+function openCatManager(){
+  renderCatMgrList(); renderColorRow();
+  $('catModal').classList.add('show');
+}
+function closeCatManager(){ $('catModal').classList.remove('show'); }
+function renderCatMgrList(){
+  const CM = catMap();
+  const counts = {};
+  state.expenses.forEach(e=>{ counts[e.category]=(counts[e.category]||0)+1; });
+  $('catMgrList').innerHTML = state.cats.map(c=>{
+    const locked = c.key==='其他';
+    const cnt = counts[c.key]||0;
+    return `<div class="cat-mgr-item ${locked?'locked':''}">
+      <div class="cmi-icon" style="background:${c.bg}"><span style="color:${c.color}">${catIcon(c.key)}</span></div>
+      <div class="cmi-name">${c.key}${cnt?` <span class="cmi-count">${cnt}条</span>`:''}</div>
+      <button class="cmi-del" onclick="delCat('${c.key}')">${locked?'默认':'删除'}</button>
+    </div>`;
+  }).join('');
+}
+function renderColorRow(){
+  const used = new Set(state.cats.map(c=>c.color));
+  $('catColorRow').innerHTML = COLOR_POOL.map(col=>{
+    const sel = col===selectedNewColor;
+    return `<div class="color-dot ${sel?'selected':''}" style="background:${col}" onclick="pickColor('${col}')"></div>`;
+  }).join('');
+}
+function pickColor(col){ selectedNewColor = col; renderColorRow(); }
+function addCat(){
+  const name = $('newCatName').value.trim();
+  if(!name){ toast('请输入分类名称'); return; }
+  if(state.cats.some(c=>c.key===name)){ toast('该分类已存在'); return; }
+  const idx = COLOR_POOL.indexOf(selectedNewColor);
+  const bg = BG_POOL[idx] || '#f1f5f9';
+  state.cats.push({key:name, color:selectedNewColor, bg:bg});
+  save(); renderCatMgrList(); renderCatCards();
+  $('newCatName').value = '';
+  // 自动选下一个颜色
+  const nextIdx = (idx+1) % COLOR_POOL.length;
+  selectedNewColor = COLOR_POOL.filter(c=>!state.cats.some(s=>s.color===c))[0] || COLOR_POOL[nextIdx];
+  renderColorRow();
+  toast('✓ 已添加「'+name+'」');
+}
+function delCat(key){
+  if(key==='其他') return;
+  const count = state.expenses.filter(e=>e.category===key).length;
+  if(count>0 && !confirm(`「${key}」下有 ${count} 条记录，删除后将归入「其他」，确定吗？`)) return;
+  state.expenses.forEach(e=>{ if(e.category===key) e.category='其他'; });
+  state.cats = state.cats.filter(c=>c.key!==key);
+  if(selectedCat===key) selectedCat='其他';
+  if(activeFilter===key) activeFilter='all';
+  save(); renderCatMgrList(); renderAll();
+  toast('✓ 已删除「'+key+'」');
+}
+
+/* ===== 图片库（IndexedDB） ===== */
+let db = null;
+let galleryTab = 'render';
+let viewerImages = [];
+let viewerIdx = 0;
+
+function initDB(){
+  return new Promise((resolve)=>{
+    const req = indexedDB.open('reno_gallery', 1);
+    req.onupgradeneeded = function(e){
+      const d = e.target.result;
+      if(!d.objectStoreNames.contains('images')){
+        const store = d.createObjectStore('images',{keyPath:'id'});
+        store.createIndex('type','type',{unique:false});
+      }
+    };
+    req.onsuccess = function(e){ db = e.target.result; resolve(); };
+    req.onerror = function(){ resolve(); };
+  });
+}
+function dbAddImage(rec){
+  return new Promise((resolve)=>{
+    const tx = db.transaction('images','readwrite');
+    tx.objectStore('images').add(rec);
+    tx.oncomplete = ()=>resolve();
+    tx.onerror = ()=>resolve();
+  });
+}
+function dbGetImages(type){
+  return new Promise((resolve)=>{
+    const tx = db.transaction('images','readonly');
+    const idx = tx.objectStore('images').index('type');
+    const req = idx.getAll(type);
+    req.onsuccess = ()=>resolve(req.result.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)));
+    req.onerror = ()=>resolve([]);
+  });
+}
+function dbDelImage(id){
+  return new Promise((resolve)=>{
+    const tx = db.transaction('images','readwrite');
+    tx.objectStore('images').delete(id);
+    tx.oncomplete = ()=>resolve();
+    tx.onerror = ()=>resolve();
+  });
+}
+function compressImage(file, maxSize){
+  return new Promise((resolve)=>{
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      const img = new Image();
+      img.onload = function(){
+        let w = img.width, h = img.height;
+        if(w>maxSize || h>maxSize){
+          if(w>h){ h = h*maxSize/w; w = maxSize; }
+          else { w = w*maxSize/h; h = maxSize; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width=w; canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg',0.82));
+      };
+      img.onerror = ()=>resolve(ev.target.result);
+      img.src = ev.target.result;
+    };
+    reader.onerror = ()=>resolve(null);
+    reader.readAsDataURL(file);
+  });
+}
+/* ===== 主页面切换 ===== */
+function switchMainTab(tab){
+  $('mtabAccounting').classList.toggle('active', tab==='accounting');
+  $('mtabRender').classList.toggle('active', tab==='render');
+  $('mtabConstruction').classList.toggle('active', tab==='construction');
+  $('mtabTips').classList.toggle('active', tab==='tips');
+  $('pageAccounting').classList.toggle('active', tab==='accounting');
+  $('pageRender').classList.toggle('active', tab==='render');
+  $('pageConstruction').classList.toggle('active', tab==='construction');
+  $('pageTips').classList.toggle('active', tab==='tips');
+  // FAB 和操作按钮只在记账页显示
+  $('fabBtn').style.display = tab==='accounting' ? 'flex' : 'none';
+  $('topbarActions').style.display = tab==='accounting' ? 'flex' : 'none';
+  // 切换到图库页时渲染
+  if(tab==='render') renderGallery('render');
+  if(tab==='construction') renderCadLinks();
+}
+
+async function handleGalleryUpload(event, type){
+  const files = Array.from(event.target.files||[]);
+  if(!files.length) return;
+  let added=0;
+  for(const f of files){
+    if(!f.type.startsWith('image/')) continue;
+    const dataUrl = await compressImage(f, 1280);
+    if(!dataUrl) continue;
+    await dbAddImage({
+      id: uid(),
+      type: type,
+      name: f.name.replace(/\.[^.]+$/,'').slice(0,30) || '图片',
+      dataUrl: dataUrl,
+      createdAt: Date.now(),
+    });
+    added++;
+  }
+  event.target.value='';
+  renderGallery(type);
+  toast(added>0 ? '✓ 已上传 '+added+' 张' : '上传失败');
+}
+async function renderGallery(type){
+  const grid = $('galleryGridRender');
+  if(!grid) return;
+  if(!db){ grid.innerHTML=''; return; }
+  const images = await dbGetImages('render');
+  // 更新角标
+  const badge = $('badgeRender');
+  if(badge) badge.textContent = images.length;
+  if(!images.length){
+    grid.innerHTML = `<div class="gallery-empty" style="grid-column:1/-1">
+      <div class="ge-icon">${ICONS.image}</div>
+      <div class="ge-text">还没有效果图</div>
+      <div class="ge-hint">点击上方「上传效果图」添加</div>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = images.map(img=>`
+    <div class="gallery-item" onclick="openViewer('${img.id}','render')">
+      <img src="${img.dataUrl}" loading="lazy" alt="${img.name}">
+      <div class="gi-name">${img.name}</div>
+      <button class="gi-del" onclick="event.stopPropagation();delImage('${img.id}','render')">${ICONS.trash}</button>
+    </div>
+  `).join('');
+}
+async function openViewer(id, type){
+  if(!db) return;
+  galleryTab = type;
+  viewerImages = await dbGetImages(type);
+  viewerIdx = viewerImages.findIndex(i=>i.id===id);
+  if(viewerIdx<0) return;
+  showViewerSlide();
+  $('viewerBg').classList.add('show');
+}
+function showViewerSlide(){
+  const img = viewerImages[viewerIdx];
+  if(!img) return;
+  $('viewerImg').src = img.dataUrl;
+  const multi = viewerImages.length>1;
+  $('viewerName').textContent = img.name + (multi ? ` (${viewerIdx+1}/${viewerImages.length})` : '');
+  $('viewerPrev').style.display = multi ? 'flex' : 'none';
+  $('viewerNext').style.display = multi ? 'flex' : 'none';
+}
+function viewerSlide(dir){
+  if(!viewerImages.length) return;
+  viewerIdx = (viewerIdx + dir + viewerImages.length) % viewerImages.length;
+  showViewerSlide();
+}
+function closeViewer(){ $('viewerBg').classList.remove('show'); viewerImages=[]; }
+async function delImage(id, type){
+  if(!confirm('确定删除这张图片吗？')) return;
+  await dbDelImage(id);
+  renderGallery(type);
+  toast('✓ 已删除');
+}
+
+/* ===== CAD图纸链接管理 ===== */
+let editingCadId = null;
+function renderCadLinks(){
+  const list = $('cadList');
+  if(!list) return;
+  const badge = $('badgeConstruction');
+  if(badge) badge.textContent = state.cadLinks.length;
+  if(!state.cadLinks.length){
+    list.innerHTML = `<div class="cad-empty">
+      <div class="ce-icon"><svg viewBox="0 0 24 24" class="icon-svg"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></div>
+      <div class="ce-text">还没有添加CAD图纸</div>
+      <div class="ce-hint">点上方「添加CAD图纸」，把快看云盘的图纸链接填进来，点击即可在线查看</div>
+    </div>`;
+    return;
+  }
+  const sorted = [...state.cadLinks].sort((a,b)=>b.createdAt-a.createdAt);
+  list.innerHTML = sorted.map(c=>{
+    const host = (()=>{ try{ return new URL(c.url).hostname.replace(/^www\./,''); }catch(e){ return '链接'; } })();
+    const date = new Date(c.createdAt);
+    const dateStr = (date.getMonth()+1)+'/'+date.getDate();
+    return `<div class="cad-card">
+      <div class="cad-card-icon"><svg viewBox="0 0 24 24" class="icon-svg"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></div>
+      <div class="cad-card-body" onclick="openCadLink('${c.id}')">
+        <div class="cad-card-name">${escHtml(c.name)}</div>
+        <div class="cad-card-meta">
+          <span class="cm-tag">${escHtml(host)}</span>
+          ${c.note?`· ${escHtml(c.note)}`:''}
+          · ${dateStr}
+        </div>
+      </div>
+      <div class="cad-card-actions">
+        <button class="cad-act open" onclick="event.stopPropagation();openCadLink('${c.id}')" title="在线查看"><svg viewBox="0 0 24 24" class="icon-svg"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button>
+        <button class="cad-act edit" onclick="event.stopPropagation();openCadLinkEdit('${c.id}')" title="编辑"><svg viewBox="0 0 24 24" class="icon-svg"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        <button class="cad-act del" onclick="event.stopPropagation();delCadLink('${c.id}')" title="删除"><svg viewBox="0 0 24 24" class="icon-svg"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function escHtml(s){ return (s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function openCadLinkModal(){
+  editingCadId = null;
+  $('cadModalTitle').textContent = '添加CAD图纸';
+  $('cadName').value = '';
+  $('cadUrl').value = '';
+  $('cadNote').value = '';
+  $('cadModal').classList.add('show');
+  setTimeout(()=>$('cadName').focus(),100);
+}
+function openCadLinkEdit(id){
+  const c = state.cadLinks.find(x=>x.id===id);
+  if(!c) return;
+  editingCadId = id;
+  $('cadModalTitle').textContent = '编辑CAD图纸';
+  $('cadName').value = c.name;
+  $('cadUrl').value = c.url;
+  $('cadNote').value = c.note||'';
+  $('cadModal').classList.add('show');
+}
+function closeCadLinkModal(){ $('cadModal').classList.remove('show'); editingCadId=null; }
+function saveCadLink(){
+  const name = $('cadName').value.trim();
+  const url = $('cadUrl').value.trim();
+  const note = $('cadNote').value.trim();
+  if(!name){ toast('请填写图纸名称'); return; }
+  if(!url){ toast('请填写分享链接'); return; }
+  if(!/^https?:\/\//i.test(url)){ toast('链接需以 http 开头'); return; }
+  if(editingCadId){
+    const c = state.cadLinks.find(x=>x.id===editingCadId);
+    if(c){ c.name=name; c.url=url; c.note=note; }
+    toast('✓ 已更新');
+  }else{
+    state.cadLinks.push({ id:uid(), name, url, note, createdAt:Date.now() });
+    toast('✓ 已添加「'+name+'」');
+  }
+  save();
+  renderCadLinks();
+  closeCadLinkModal();
+}
+function delCadLink(id){
+  const c = state.cadLinks.find(x=>x.id===id);
+  if(!c) return;
+  if(!confirm('确定删除「'+c.name+'」吗？\n（这只是删除应用里的链接记录，不会影响快看云盘里的原图纸）')) return;
+  state.cadLinks = state.cadLinks.filter(x=>x.id!==id);
+  save();
+  renderCadLinks();
+  toast('✓ 已删除');
+}
+function openCadLink(id){
+  const c = state.cadLinks.find(x=>x.id===id);
+  if(!c) return;
+  window.open(c.url, '_blank', 'noopener,noreferrer');
+}
+
+/* ===== 装修小知识 ===== */
+const TIP_CATS = [
+  {key:'准备',label:'装修准备',color:'#6366f1',bg:'#e0e7ff',icon:'clipboard'},
+  {key:'水电',label:'水电工程',color:'#0d9488',bg:'#ccfbf1',icon:'lightbulb'},
+  {key:'瓦工',label:'瓦工工程',color:'#f59e0b',bg:'#fef3c7',icon:'wrench'},
+  {key:'木工',label:'木工工程',color:'#8b5cf6',bg:'#ede9fe',icon:'home'},
+  {key:'油漆',label:'油漆工程',color:'#06b6d4',bg:'#cffafe',icon:'ruler'},
+  {key:'安装',label:'安装工程',color:'#ec4899',bg:'#fce7f3',icon:'wrench'},
+  {key:'验收',label:'验收知识',color:'#22c55e',bg:'#dcfce7',icon:'shield'},
+  {key:'省钱',label:'省钱技巧',color:'#f43f5e',bg:'#fee2e2',icon:'coins'},
+];
+const TIP_CAT_MAP = Object.fromEntries(TIP_CATS.map(c=>[c.key,c]));
+
+/* 预置装修小知识 */
+const BUILT_IN_TIPS = [
+  // 装修准备
+  {cat:'准备',title:'装修预算怎么分配最合理',preview:'硬装软装比例约 6:4，主材占大头',detail:'参考比例：\n• 设计费 3-5%\n• 主材（瓷砖/地板/门窗）30-35%\n• 辅材（水泥/沙/管线）5-8%\n• 人工 20-25%\n• 家具家电 20-25%\n• 软装 5-10%\n• 预留 5-10% 作为应急备用金\n\n⚠️ 一定要留备用金！装修几乎没有不超预算的，留 5-10% 心理上和经济上都更从容。',fav:false},
+  {cat:'准备',title:'半包、全包、清包怎么选',preview:'第一次装修建议半包，省心又可控',detail:'• 清包：自己买所有材料，工人只出工。最省钱但最累，适合有时间和经验的人。\n• 半包：施工方包人工+辅材（水泥沙等），主材自己买。性价比最高，主材质量自己把控。\n• 全包：施工方包工包料，最省心但价格最高，主材选择受限。\n• 整装：拎包入住级别，含家具软装，适合完全没时间的人。\n\n💡 第一次装修建议选半包，装修公司负责施工，自己去建材市场选主材，既省钱又能把控品质。',fav:false},
+  {cat:'准备',title:'装修顺序记牢别搞错',preview:'先拆改→水电→瓦工→木工→油漆→安装',detail:'标准装修施工顺序：\n1. 主体拆改（拆墙、砌墙）\n2. 水电改造（开槽布管布线）\n3. 瓦工进场（包立管、贴砖、做防水）\n4. 木工进场（吊顶、柜体、造型墙）\n5. 油漆工进场（刮腻子、刷漆）\n6. 厨卫吊顶安装\n7. 橱柜、木门安装\n8. 地板铺设\n9. 壁纸/墙布\n10. 开关插座安装\n11. 灯具、五金洁具安装\n12. 开荒保洁\n13. 家具家电进场\n14. 软装布置\n\n⚠️ 橱柜要在贴砖后量尺定制，地板要在油漆后铺，顺序错了很麻烦。',fav:false},
+
+  // 水电工程
+  {cat:'水电',title:'水电改造最该注意的5件事',preview:'插座宁多勿少，水管走顶不走地',detail:'1. 插座数量宁多勿少：客厅8-10个，厨房6-8个，卧室每间4-6个，卫生间3-4个。\n2. 水管走顶不走地：漏水好发现好维修，走地漏水发现时已经泡烂地板了。\n3. 电线管一根管不超过3根线：散热需要，超了容易过热。\n4. 强弱电分管走，间距≥30cm：防止信号干扰，网线电话线远离强电。\n5. 水电完工一定要拍照留底：记录管线走向，以后打孔挂东西不会打到管线。\n\n💡 水电是隐蔽工程，一旦封墙就改不了了，验收一定亲自到场！',fav:false},
+  {cat:'水电',title:'厨房插座规划清单',preview:'台面4个、冰箱1个、油烟机1个...',detail:'厨房插座布局：\n• 台面插座 4-6 个（电饭煲、豆浆机、破壁机、热水壶）\n• 油烟机 1 个（单独回路）\n• 冰箱 1 个（单独回路，出差也不断电）\n• 洗碗机/消毒柜 1 个\n• 微波炉/烤箱 1 个\n• 净水器 1 个（水槽下方）\n• 垃圾处理器 1 个（水槽下方）\n\n⚠️ 厨房建议单独走一路4平方电线，大功率电器多。\n💡 台面插座选带开关的，不用频繁拔插头。',fav:false},
+  {cat:'水电',title:'卫生间防水要做到多高',preview:'淋浴区1.8米，干区30厘米',detail:'防水标准：\n• 淋浴区墙面防水 ≥ 1.8米高\n• 干区墙面防水 ≥ 30厘米\n• 洗手台墙面防水 ≥ 1.2米高\n• 地面全做防水\n• 门槛石也要做防水（防止水从门缝渗出）\n\n⚠️ 防水涂料刷2-3遍，每遍干透再刷下一遍。\n⚠️ 做完防水一定要做24-48小时闭水试验！蓄水3-5cm深，48小时后检查楼下天花板有无渗漏。\n💡 卫生间门口做挡水条，防止水外溢。',fav:false},
+
+  // 瓦工工程
+  {cat:'瓦工',title:'瓷砖选购避坑指南',preview:'看吸水率、平整度、耐磨度',detail:'选砖要点：\n1. 看吸水率：地砖吸水率≤0.5%（全瓷），墙砖可稍高。吸水率高的砖易渗污、脱落。\n2. 看平整度：两块砖面对面贴在一起，中间缝隙越小越好，翘曲的砖贴出来不平整。\n3. 地砖选防滑的：尤其是厨卫，选亚光面或防滑系数高的。\n4. 墙砖选浅色亮面：显亮堂好打理。\n5. 买砖多买5-10%余量：不同批次色号可能有差异，少了再补可能对不上色。\n\n💡 客厅地砖选800×800大砖显大气；厨卫地砖选300×300小砖好排水。\n⚠️ 通体砖和抛釉砖区别：通体砖耐磨但花色少，抛釉砖花色多但耐磨性稍差。',fav:false},
+  {cat:'瓦工',title:'贴砖空鼓率标准是多少',preview:'单块空鼓≤5%，主要区域不能空鼓',detail:'贴砖验收标准：\n• 空鼓率：单块砖空鼓面积不超过砖面积的5%\n• 主要区域（门窗洞口、阳角）不允许空鼓\n• 用小锤轻敲砖面，声音清脆为实贴，空洞声为空鼓\n\n空鼓危害：\n• 后期容易开裂脱落\n• 空鼓处不防水\n• 挂重物时容易连砖带皮掉下来\n\n⚠️ 如果大面积空鼓（超过15%），必须要求返工重新贴。\n💡 厨房贴砖后要等24小时再勾缝，48小时后再验收。',fav:false},
+
+  // 木工工程
+  {cat:'木工',title:'吊顶选石膏板还是铝扣板',preview:'客厅石膏板，厨卫铝扣板',detail:'吊顶材料选择：\n• 客厅/卧室/餐厅：石膏板吊顶\n  - 造型灵活，可做灯带槽\n  - 乳胶漆饰面，整体感强\n  - 但防潮性差，不适合厨卫\n\n• 厨房/卫生间：铝扣板吊顶\n  - 防水防潮防油污\n  - 拆装方便，方便检修管道\n  - 厚度选0.6mm以上的，太薄容易变形\n\n• 阳台：铝扣板或桑拿板\n\n💡 厨卫建议选300×300或300×600规格的铝扣板，好对缝好看。\n⚠️ 石膏板吊顶要用轻钢龙骨，木龙骨容易变形开裂。',fav:false},
+
+  // 油漆工程
+  {cat:'油漆',title:'乳胶漆怎么选不踩坑',preview:'看环保认证、遮盖力、耐擦洗',detail:'乳胶漆选购要点：\n1. 看环保认证：国标十环认证是基础，进口漆看法国A+、德国蓝天使、芬兰M1认证\n2. 看VOC含量：≤50g/L为合格，越低越好\n3. 看遮盖力：对比率≥0.93越好\n4. 看耐擦洗次数：≥1000次为合格，优质漆可达2000+次\n5. 看功能：基础款vs抗甲醛vs净味vs防霉，按需选\n\n参考品牌：\n• 进口：多乐士、立邦（日系）、芬琳（芬兰）、都芳（德国）\n• 国产：三棵树、华润、嘉宝莉\n\n⚠️ 买漆认准正品渠道，假漆危害大。\n💡 色卡选色时在自然光下看，室内灯光会偏色。\n💡 刷漆前腻子要刮3遍打磨平整，底漆不能省。',fav:false},
+  {cat:'油漆',title:'墙面开裂的常见原因',preview:'90%是基层没处理好',detail:'墙面开裂原因及预防：\n\n1. 结构裂缝：房屋沉降导致，需贴网格布加固\n2. 水电开槽处裂缝：开槽后没挂网就补腻子\n3. 石膏板接缝裂缝：没做嵌缝处理\n4. 腻子层太厚开裂：一次刮太厚，应分多次薄刮\n5. 乳胶漆兑水太多：施工后漆膜薄易开裂\n\n预防措施：\n• 水电开槽处贴玻璃纤维网格布\n• 石膏板接缝处用嵌缝带+嵌缝膏\n• 腻子分3遍刮，每遍干透再刮下一遍\n• 乳胶漆按说明书比例兑水，别贪多\n\n💡 新房交房后建议先通风1-2个月再装修，让结构沉降稳定些。',fav:false},
+
+  // 安装工程
+  {cat:'安装',title:'橱柜安装顺序和注意事项',preview:'先量尺→贴砖完→再复尺→安装',detail:'橱柜定制流程：\n1. 水电改造前：初量尺（确定水电点位位置）\n2. 贴砖完成后：复尺（精确尺寸，瓷砖贴完后尺寸会有变化）\n3. 工厂生产：约15-30天\n4. 上门安装：1-2天\n\n安装注意事项：\n• 检查台面有无划痕裂纹\n• 柜门开关是否顺畅，铰链是否稳固\n• 台面与墙接缝处打胶密封\n• 水槽下水管连接处检查密封性\n• 检查踢脚线是否安装牢固\n\n⚠️ 橱柜台面石英石厚度选15mm以上，太薄容易断裂。\n💡 水槽选大单槽比双槽实用，洗锅放得下。\n💡 台面做挡水条，防止水顺台面流到柜体上。',fav:false},
+
+  // 验收知识
+  {cat:'验收',title:'装修验收必查清单',preview:'水电、瓦工、木工、油漆逐一过',detail:'装修验收清单（分阶段验收）：\n\n【水电验收】\n✓ 插座通电测试，每个都试\n✓ 水管打压测试（0.8MPa保压30分钟不掉压）\n✓ 排水通畅测试，倒水看是否快速排走\n✓ 强弱电分管，间距≥30cm\n✓ 拍照留存水电走向图\n\n【瓦工验收】\n✓ 瓷砖空鼓率≤5%（敲击检查）\n✓ 砖缝均匀，对缝整齐\n✓ 阴阳角方正\n✓ 地面排水坡度正常，不积水\n\n【木工验收】\n✓ 吊顶平整，无开裂\n✓ 柜体垂直，柜门开关顺畅\n✓ 石膏板接缝做了嵌缝处理\n\n【油漆验收】\n✓ 墙面平整无明显刷痕\n✓ 颜色均匀无色差\n✓ 无明显开裂\n✓ 阴阳角线条直\n\n⚠️ 每个阶段验收合格再进行下一阶段，别让施工方赶进度！',fav:false},
+
+  // 省钱技巧
+  {cat:'省钱',title:'装修这样省钱又不踩坑',preview:'该省的省该花的花，预算花在刀刃上',detail:'装修省钱原则：该省的省，不该省的一分都不能省。\n\n【可以省的】\n• 灯具：网上买比实体店便宜50%以上，款式更多\n• 五金件（把手、挂钩）：网上买\n• 窗帘：去批发市场或网上定做\n• 装饰品：慢慢添置不急\n• 复杂吊顶造型：简化设计，省人工费\n\n【不能省的】\n• 水电材料：管线阀门用大品牌\n• 防水材料：一旦漏水损失惨重\n• 开关插座：劣质的容易起火\n• 五金铰链：好的能用10年，差的1年就松\n• 瓷砖胶/背胶：贴砖辅料不能将就\n• 乳胶漆：劣质漆甲醛超标危害健康\n\n💡 橱柜可以柜体用板材品牌，台面用好石英石，柜门用好铰链，中间环节适当省钱。\n💡 建材去批发市场整批买比零买便宜15-20%。',fav:false},
+];
+
+let customTips = [];
+let tipsFavs = new Set();
+let tipsCatFilter = 'all';
+let tipsSearchText = '';
+let tipEditingId = null;
+let selectedTipCat = TIP_CATS[0].key;
+
+function loadTipsData(){
+  try{
+    const raw = localStorage.getItem('reno_tips');
+    if(raw){
+      const d = JSON.parse(raw);
+      if(Array.isArray(d.customTips)) customTips = d.customTips;
+      if(Array.isArray(d.favs)) tipsFavs = new Set(d.favs);
+    }
+  }catch(e){}
+}
+function saveTipsData(){
+  localStorage.setItem('reno_tips', JSON.stringify({customTips, favs:[...tipsFavs]}));
+}
+function allTips(){
+  return [...BUILT_IN_TIPS.map(t=>({...t, id:'b_'+t.title})), ...customTips.map(t=>({...t, id:t.id}))];
+}
+function tipCatIcon(key){
+  const c = TIP_CAT_MAP[key];
+  if(!c) return ICONS.book;
+  return ICONS[c.icon] || ICONS.book;
+}
+
+function renderTipsCatChips(){
+  const all = allTips();
+  const counts = {};
+  all.forEach(t=>{ counts[t.cat]=(counts[t.cat]||0)+1; });
+  let html = `<div class="tips-chip ${tipsCatFilter==='all'?'active':''}" onclick="filterTipsCat('all')">全部 <span class="tc-count">${all.length}</span></div>`;
+  TIP_CATS.forEach(c=>{
+    const cnt = counts[c.key]||0;
+    if(cnt===0 && c.key!=='准备') return; // 只显示有内容的分类（准备永远显示）
+    html += `<div class="tips-chip ${tipsCatFilter===c.key?'active':''}" onclick="filterTipsCat('${c.key}')">
+      <span style="color:${c.color}">${ICONS[c.icon]||ICONS.book}</span> ${c.label} <span class="tc-count">${cnt}</span>
+    </div>`;
+  });
+  $('tipsCatChips').innerHTML = html;
+}
+
+function renderTips(){
+  let tips = allTips();
+  if(tipsCatFilter!=='all') tips = tips.filter(t=>t.cat===tipsCatFilter);
+  const q = tipsSearchText.trim().toLowerCase();
+  if(q) tips = tips.filter(t=>(t.title+t.preview+t.detail+t.cat).toLowerCase().includes(q));
+
+  if(!tips.length){
+    $('tipsList').innerHTML = `<div class="tips-empty">
+      <div class="te-icon">${ICONS.book}</div>
+      <div class="te-text">${q?'没搜到相关知识':'该分类暂无内容'}</div>
+      <div class="te-hint">${q?'换个关键词试试':'选其他分类看看'}</div>
+    </div>`;
+    return;
+  }
+
+  $('tipsList').innerHTML = tips.map(t=>{
+    const c = TIP_CAT_MAP[t.cat] || TIP_CATS[0];
+    const isFav = tipsFavs.has(t.id);
+    const isCustom = t.id.startsWith('c_');
+    return `<div class="tip-card ${isFav?'fav':''}" id="tc_${t.id}">
+      <div class="tip-head" onclick="toggleTip('${t.id}')">
+        <div class="tip-icon" style="background:${c.bg}"><span style="color:${c.color}">${tipCatIcon(t.cat)}</span></div>
+        <div class="tip-body">
+          <div class="tip-title">${t.title}</div>
+          <div class="tip-preview">${t.preview}</div>
+        </div>
+      </div>
+      <div class="tip-detail">${t.detail}</div>
+      <div class="tip-tags">
+        <span class="tip-tag" style="background:${c.bg};color:${c.color}">${c.label}</span>
+      </div>
+      <div class="tip-actions">
+        <div class="tip-act ${isFav?'faved':''}" onclick="toggleFavTip('${t.id}')">${ICONS.star} ${isFav?'已收藏':'收藏'}</div>
+        ${isCustom?`<div class="tip-act" onclick="openEditTip('${t.id}')">${ICONS.edit} 编辑</div><div class="tip-act" onclick="delTip('${t.id}')" style="color:var(--danger)">${ICONS.trash} 删除</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleTip(id){
+  const card = $('tc_'+id);
+  if(card) card.classList.toggle('expanded');
+}
+function toggleFavTip(id){
+  if(tipsFavs.has(id)) tipsFavs.delete(id);
+  else tipsFavs.add(id);
+  saveTipsData(); renderTips();
+}
+function filterTipsCat(key){ tipsCatFilter = key; renderTipsCatChips(); renderTips(); }
+function onTipsSearch(){ tipsSearchText = $('tipsSearch').value; renderTips(); }
+
+function openTipModal(){
+  tipEditingId = null;
+  selectedTipCat = TIP_CATS[0].key;
+  $('tipModalTitle').textContent = '添加装修笔记';
+  $('tipSaveBtn').textContent = '保存';
+  $('tipTitle').value = '';
+  $('tipContent').value = '';
+  renderTipCatPicker();
+  $('tipModal').classList.add('show');
+  setTimeout(()=>$('tipTitle').focus(),300);
+}
+function openEditTip(id){
+  const t = customTips.find(x=>x.id===id);
+  if(!t) return;
+  tipEditingId = id;
+  selectedTipCat = t.cat;
+  $('tipModalTitle').textContent = '编辑笔记';
+  $('tipSaveBtn').textContent = '保存修改';
+  $('tipTitle').value = t.title;
+  $('tipContent').value = t.detail;
+  renderTipCatPicker();
+  $('tipModal').classList.add('show');
+}
+function closeTipModal(){ $('tipModal').classList.remove('show'); }
+function renderTipCatPicker(){
+  $('tipCatPicker').innerHTML = TIP_CATS.map(c=>{
+    const sel = selectedTipCat===c.key;
+    return `<div class="cat-pick ${sel?'selected':''}" onclick="selectTipCat('${c.key}')" style="${sel?'border-color:'+c.color+';background:'+c.bg+';color:'+c.color:''}">
+      <span style="color:${c.color}">${ICONS[c.icon]||ICONS.book}</span> ${c.label}
+    </div>`;
+  }).join('');
+}
+function selectTipCat(key){ selectedTipCat = key; renderTipCatPicker(); }
+function saveTip(){
+  const title = $('tipTitle').value.trim();
+  const content = $('tipContent').value.trim();
+  if(!title){ toast('请输入标题'); $('tipTitle').focus(); return; }
+  if(!content){ toast('请输入内容'); $('tipContent').focus(); return; }
+  const preview = content.slice(0,40).replace(/\n/g,' ');
+  if(tipEditingId){
+    const t = customTips.find(x=>x.id===tipEditingId);
+    if(t){ t.title=title; t.cat=selectedTipCat; t.detail=content; t.preview=preview; }
+    toast('✓ 笔记已更新');
+  } else {
+    customTips.push({id:'c_'+uid(), cat:selectedTipCat, title, preview, detail:content, fav:false});
+    toast('✓ 笔记已添加');
+  }
+  saveTipsData(); renderTipsCatChips(); renderTips(); closeTipModal();
+}
+function delTip(id){
+  if(!confirm('确定删除这条笔记吗？')) return;
+  customTips = customTips.filter(t=>t.id!==id);
+  tipsFavs.delete(id);
+  saveTipsData(); renderTipsCatChips(); renderTips();
+  toast('✓ 已删除');
+}
+
+/* ===== 导出/导入 ===== */
+function exportData(){
+  const data = JSON.stringify(state,null,2);
+  const blob = new Blob([data],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download='装修记账_'+todayStr()+'.json'; a.click();
+  URL.revokeObjectURL(url);
+  toast('✓ 数据已导出');
+}
+function importData(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    try{
+      const data = JSON.parse(ev.target.result);
+      if(!confirm('导入将合并数据（自动去重），并把预算、分类更新为文件中的值，确定吗？')){ event.target.value=''; return; }
+      let added=0;
+      if(Array.isArray(data.expenses)){
+        const ids = new Set(state.expenses.map(e=>e.id));
+        data.expenses.forEach(e=>{
+          if(e.id && !ids.has(e.id)){
+            state.expenses.push({id:e.id,amount:Number(e.amount)||0,category:e.category||'其他',item:e.item||'',payStatus:e.payStatus||'full',date:e.date||todayStr(),vendor:e.vendor||'',note:e.note||''});
+            added++;
+          }
+        });
+      }
+      if(Array.isArray(data.cats) && data.cats.length){
+        // 合并分类：保留本地已有 + 加入文件中新的
+        const localKeys = new Set(state.cats.map(c=>c.key));
+        data.cats.forEach(c=>{ if(!localKeys.has(c.key)) state.cats.push(c); });
+      }
+      if(Array.isArray(data.cadLinks)){
+        const ids = new Set(state.cadLinks.map(c=>c.id));
+        data.cadLinks.forEach(c=>{
+          if(c.id && !ids.has(c.id) && c.url){
+            state.cadLinks.push({id:c.id,name:c.name||'图纸',url:c.url,note:c.note||'',createdAt:c.createdAt||Date.now()});
+          }
+        });
+      }
+      if(typeof data.budget==='number') state.budget = data.budget;
+      save(); renderAll(); renderCadLinks();
+      toast('✓ 已导入，新增 '+added+' 条');
+    }catch(err){ toast('导入失败：文件格式不正确'); }
+    event.target.value='';
+  };
+  reader.readAsText(file);
+}
+
+/* ===== 初始化 ===== */
+function bootApp(){
+  initDB().then(()=>{
+    load();
+    loadTipsData();
+    renderAll();
+    renderGallery('render');
+    renderCadLinks();
+    renderTipsCatChips();
+    renderTips();
+  });
+}
+
+/* 启动：检查登录状态 */
+if(isLoggedIn()){
+  $('authOverlay').style.display = 'none';
+  bootApp();
+} else {
+  // 没有账号 → 默认注册模式；有账号 → 登录模式
+  if(!getAuth()){
+    switchAuthMode('register');
+  }
+  // authOverlay 默认显示，无需额外操作
+}
+</script>
+</body>
+</html>
